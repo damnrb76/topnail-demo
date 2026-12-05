@@ -15,8 +15,8 @@
   .app{width:100%;max-width:440px;display:flex;flex-direction:column;background:var(--bg);height:100%}
   header{background:linear-gradient(135deg,#e75480,#f08bab);color:#fff;padding:14px 16px;
          display:flex;align-items:center;gap:12px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
-  .avatar{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--pink);display:flex;
-          align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .avatar{width:44px;height:44px;border-radius:50%;background:#fff;overflow:hidden;flex-shrink:0}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
   header h1{font-size:16px;font-weight:600}
   header p{font-size:12px;opacity:.9}
   .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px}
@@ -50,7 +50,7 @@
 <body>
 <div class="app">
   <header>
-    <div class="avatar">💅</div>
+    <div class="avatar"><img src="logo.png" alt="Top Nail Salon logo"></div>
     <div>
       <h1>Top Nail Salon</h1>
       <p><span class="dot" id="openDot"></span><span id="openLine">Checking hours…</span></p>
@@ -199,22 +199,28 @@ Tell me what you fancy and I'll get a booking request in for you.`,["Book an app
     return botSay(
 `Walk-ins are welcome when there's a free chair, but weekends fill up fast — a booking request here takes 20 seconds and locks in your spot.`,["Book an appointment","Opening hours"]);
 
-  if(has(s,"review","good","rating","star"))
+  if(/\b(bye|goodbye|good bye|see you|see ya|laters|ta-?ra|cheerio|good ?night|that'?s all|nothing else)\b/.test(s))
+    return closeChat();
+  if(/\b(review|reviews|rating|stars?)\b/.test(s))
     return botSay(
 `We're rated ${SALON.rating}. Regulars book with the same tech every visit and most of our new clients come from word of mouth and Google reviews.`,["Book an appointment","What services do you offer?"]);
 
   if(/\b(hi|hello|hey|morning|afternoon|evening)\b/.test(s) && s.length<25)
     return greet();
 
-  if(has(s,"thank","ta","cheers","great","lovely","perfect"))
+  if(/\b(thanks?|thank you|cheers|lovely|great|perfect)\b/.test(s))
     return botSay("Any time! Anything else I can help with?",["Book an appointment","Opening hours","Prices"]);
+  if(has(s,"start again","restart","start over")){
+    booking=null;
+    return greet();
+  }
 
   if(has(s,"human","person","real","staff","someone"))
     return botSay(
 `The team are with clients through the day, so replies can be slow — but I never am. I can take a booking request right now and the salon will confirm it.`,["Book an appointment"]);
 
   return botSay(
-`I didn't quite catch that. I can help with opening hours, services, prices, directions, or taking a booking request.`,["Opening hours","Book an appointment","Prices","Where are you?"]);
+`I didn't quite catch that. I can help with opening hours, services, prices, directions, or taking a booking request. Say goodbye any time and I'll close things off nicely.`,["Opening hours","Book an appointment","Prices","Where are you?"]);
 }
 
 function answerHours(s){
@@ -232,6 +238,14 @@ function answerHours(s){
     return botSay(`We're closed now — today we shut at ${today.close}. Next open: ${next.d} ${next.open}–${next.close}.\n\nFull week:\n${hoursText()}`,["Book an appointment"]);
   }
   botSay(`Here's the week:\n${hoursText()}\n\n${openLineText()}`,["Book an appointment","Prices"]);
+}
+
+function closeChat(){
+  botSay(
+`Thank you for your enquiry — the team can't wait to see you! 👋
+
+Pop in any time or ring ${SALON.phone} if you need us sooner.`,
+  ["Start again","Opening hours","Book an appointment"]);
 }
 
 /* ---------- booking flow ---------- */
